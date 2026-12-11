@@ -8,14 +8,14 @@ decoded as canvas (decoder embedding, decoder per-layer scalar, bidirectional
 attention). Add llama_diffusion_set_canvas to set the split for the next
 decode; 0 restores the baked value.
 
-Base: v1.0.0 + patch 1/3.
+Base: v1.1.1 + patch 1/3.
 
 ---
 diff --git a/include/llama.h b/include/llama.h
-index b55c79f05..277341519 100644
+index f9e160f73..79bab5db8 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -587,6 +587,13 @@ extern "C" {
+@@ -606,6 +606,13 @@ extern "C" {
                           float   temp_inv,
                            bool   enabled);
  
@@ -30,7 +30,7 @@ index b55c79f05..277341519 100644
      // device buffer (written in-graph from the previous step's logits) instead of a per-step host upload. The
      // SC math is unchanged/bit-identical; single-device only. No-op for other models. Caller restores false.
 diff --git a/src/models/diffusion-gemma.cpp b/src/models/diffusion-gemma.cpp
-index 758444bd6..20412f44d 100644
+index 72399f87a..33e44b190 100644
 --- a/src/models/diffusion-gemma.cpp
 +++ b/src/models/diffusion-gemma.cpp
 @@ -347,7 +347,8 @@ llama_model_diffusion_gemma::graph::graph(const llama_model & model, const llm_g
@@ -62,10 +62,10 @@ index 758444bd6..20412f44d 100644
  void llama_diffusion_set_device_sc(struct llama_model * model, bool enabled) {
      auto * dm = dynamic_cast<llama_model_diffusion_gemma *>(model);
 diff --git a/src/models/models.h b/src/models/models.h
-index ddbe901f4..7df087ef8 100644
+index ded296066..faf302e73 100644
 --- a/src/models/models.h
 +++ b/src/models/models.h
-@@ -911,6 +911,11 @@ struct llama_model_diffusion_gemma : public llama_model_base {
+@@ -1016,6 +1016,11 @@ struct llama_model_diffusion_gemma : public llama_model_base {
      // canvas occupies the last canvas_length positions of the batch; everything before is the prompt
      uint32_t canvas_length = 0;
  
